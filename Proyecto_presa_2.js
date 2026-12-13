@@ -9,7 +9,7 @@ var aoi = ee.Geometry.Polygon([[
   [32.25, 46.45], [33.42, 46.45], [33.42, 46.82], [32.25, 46.82]
 ]]);
 var PRE  = ['2023-05-01', '2023-06-05'];   // antes de la rotura
-var POST = ['2023-06-09', '2023-06-20'];
+var POST = ['2023-06-09', '2023-06-20'];   // dia 6 sale mitad
 var ESCALA = 20;
 var CAIDA_DB = 3;                          // descenso mínimo de VV (dB)
 Map.centerObject(aoi, 11);

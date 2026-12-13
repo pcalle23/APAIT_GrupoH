@@ -85,7 +85,6 @@ Map.addLayer(pred.selfMask(), {palette: ['0000ff']}, '1. Predicción inundación
 
 // ===== 2. PUNTOS DE VALIDACIÓN ==============================================
 // Composites → dNBR → umbral de Otsu → limpieza → máscaras auxiliares.
-// Es la misma cadena de los scripts S2_3 y S2_4a, condensada.
 var S2 = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED');
 var CS = ee.ImageCollection('GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED');
 var BANDAS = ['B2', 'B3', 'B4', 'B8', 'B11', 'B12'];
@@ -119,7 +118,6 @@ var muestras = pred.sampleRegions({
   collection: validacion, properties: ['clase'], scale: ESCALA, geometries: true, tileScale: 4
 });
 //print('3. Muestras (clase = referencia, pred = mapa):', muestras.limit(10)); //excede memoria
-
 // Aciertos y errores en el mapa
 var iguales = ee.Filter.equals({leftField: 'clase', rightField: 'pred'});
 Map.addLayer(muestras.filter(iguales),       {color: 'ffffff'}, '3a. Aciertos (blanco)');
@@ -133,11 +131,9 @@ print('4. Kappa:', matriz.kappa());
 print('4. Exactitud del productor por clase (1 − omisión):', matriz.producersAccuracy());
 print('4. Exactitud del usuario por clase (1 − comisión):', matriz.consumersAccuracy());
 }else {
-  print('AVISO: Aún no habéis dibujado `puntosAfectado` y `puntosNoAfectado`.');
-  print('Usad la herramienta de marcador de GEE (arriba a la izquierda del mapa), cread dos capas tipo FeatureCollection con esos nombres exactos (30-50 puntos cada una) y pulsad Run.');
+  print('Falta puntosAfectado y puntosNoAfectado');
 }
 
-// ==========
 
 var ref = post.normalizedDifference(['B3', 'B11']).gt(0)
   .and(aguaPerm.not())

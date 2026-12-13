@@ -18,9 +18,9 @@ var aoiRio = ee.Geometry.Polygon([[
   [32.25, 46.45], [33.42, 46.45], [33.42, 46.82], [32.25, 46.82]
 ]]);
 
-var FECHA_MAX = '2023-05-24';
-var FECHA_MIN = '2023-07-13';
-var UMBRAL_MNDWI = 0.0;
+var FECHA_MAX = '2023-05-06';
+var FECHA_MIN = '2023-07-25';
+var UMBRAL_MNDWI = 0.06495067107295725;
 var ESCALA_SERIE = 30;
 
 var PRE  = ['2023-05-01', '2023-06-05'];
@@ -109,7 +109,7 @@ var inundado = aguaPost.and(caida).and(aguaPerm.not()).and(llano).rename('m');
 var tam = inundado.selfMask().connectedPixelCount({maxSize: 50, eightConnected: true});
 var inundadoLimpio = inundado.updateMask(tam.gte(10)).unmask(0).clip(aoiRio).rename('m');
 
-// ===== 3. MAPA LIMPIO PARA PRESENTAR (Ejercicio_3d) =========================
+// ===== 3. MAPA LIMPIO PARA PRESENTAR  =========================
 Map.layers().reset();
 Map.setOptions('SATELLITE');
 Map.centerObject(aoi, 8);
@@ -119,7 +119,7 @@ Map.addLayer(aguaPerdida.selfMask(),    {palette: ['fdae61']}, '2. Agua perdida 
 Map.addLayer(inundadoLimpio.selfMask(), {palette: ['00ffff']}, '3. Llanura inundada aguas abajo (S1)');
 Map.addLayer(ee.Image().paint(aoi, 0, 2), {palette: ['ffff00']}, '4. AOI', false);
 
-// ===== 4. LEYENDA (Ejercicio_3d) ============================================
+// ===== 4. LEYENDA  ============================================
 var leyenda = ui.Panel({style: {position: 'bottom-left', padding: '8px 12px'}});
 leyenda.add(ui.Label('Rotura presa Nova Kajovka (06/06/2023)', {fontWeight: 'bold', margin: '0 0 6px 0'}));
 
@@ -135,17 +135,17 @@ itemsLeyenda.forEach(function (it) {
   ], ui.Panel.Layout.flow('horizontal')));
 });
 Map.add(leyenda);
-// ===== 5. PANEL LATERAL CON TÍTULO, DATOS, CIFRA Y GRÁFICO (Ejercicio_3d) ===
+// ===== 5. PANEL LATERAL CON TÍTULO, DATOS, CIFRA Y GRÁFICO  ===
 var HA = ee.Image.pixelArea().divide(1e4);
 var panel = ui.Panel({style: {width: '340px', padding: '10px'}});
-panel.add(ui.Label('Rotura de la presa de Nova Kajovka',
+panel.add(ui.Label('Rotura de la presa de Nova Kajovka, Ucrania',
   {fontSize: '18px', fontWeight: 'bold'}));
 panel.add(ui.Label('6 de junio de 2023 · Cuenca baja del Dniéper (Ucrania)'));
 panel.add(ui.Label('Sensores: Sentinel-2 L2A (embalse, 30 m) y Sentinel-1 GRD VV (aguas abajo, 20 m).',
   {fontSize: '12px', color: '555555'}));
 
-var etiquetaPerdida = ui.Label('Calculando agua perdida en embalse...', {fontSize: '15px', color: 'd95f02', fontWeight: 'bold'});
-var etiquetaInund   = ui.Label('Calculando inundación aguas abajo...', {fontSize: '15px', color: '0077b6', fontWeight: 'bold'});
+var etiquetaPerdida = ui.Label('Agua perdida en embalse...', {fontSize: '15px', color: 'd95f02', fontWeight: 'bold'});
+var etiquetaInund   = ui.Label('Inundación aguas abajo...', {fontSize: '15px', color: '0077b6', fontWeight: 'bold'});
 panel.add(etiquetaPerdida);
 panel.add(etiquetaInund);
 
@@ -179,7 +179,7 @@ panel.add(ui.Chart.feature.byFeature({features: tablaResumen, xProperty: 'zona',
 panel.add(ui.Label('APAIT Grupo H', {fontSize: '11px', color: '888888'}));
 ui.root.insert(0, panel);
 
-// ===== 6. EXPORTACIONES (Ejercicio_3d) ======================================
+// ===== 6. EXPORTACIONES ======================================
 var CRS = 'EPSG:32636'; // tiene que ser en metros para que los pixeles sean cuadrados ya os explico
 
 Export.image.toDrive({

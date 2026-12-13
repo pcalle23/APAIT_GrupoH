@@ -13,7 +13,7 @@ var ESCALA_SERIE = 30;
 var UMBRAL_MNDWI = 0;
 
 Map.centerObject(aoi, 9);
-Map.addLayer(ee.Image().paint(aoi, 0, 2), {palette: ['yellow']}, '0. AOI'); 
+Map.addLayer(ee.Image().paint(aoi, 0, 2), {palette: ['yellow']}, '0. AOI',false); 
 
 // ===== 1. ZONA DEL EMBALSE A PARTIR DE JRC GLOBAL SURFACE WATER ==============
 var extMax = ee.Image('JRC/GSW1_4/GlobalSurfaceWater').select('max_extent').clip(aoi);
@@ -76,7 +76,7 @@ print(ui.Chart.image.histogram({
 }).setOptions({
   title: '3. Histograma de MNDWI (pico izquierdo = barro/seco; pico derecho = agua)',
   hAxis: {title: 'MNDWI'}, vAxis: {title: 'nº de píxeles'}, legend: {position: 'none'}
-}));
+}), false);
 
 // ===== 4. UMBRAL DE OTSU ====================================================
 // Busca el valor que maximiza la varianza entre las dos clases del histograma.
@@ -138,8 +138,8 @@ function superficieAgua(img) {
   });
 }
 var serieTodas = ee.FeatureCollection(porDia.map(superficieAgua));
-var serieAgua  = serieTodas.filter(ee.Filter.gt('fraccion_valida', 0.45));
-print('4. Fechas válidas (>45 % de la zona sin nubes):', serieAgua.size());
+var serieAgua  = serieTodas.filter(ee.Filter.gt('fraccion_valida', 0.85));
+print('4. Fechas válidas (>85 % de la zona sin nubes):', serieAgua.size());
 
 // ===== 5. GRÁFICOS: TODAS LAS FECHAS FRENTE A SOLO LAS VÁLIDAS ================
 print(ui.Chart.feature.byFeature({
@@ -165,7 +165,7 @@ function mapaFecha(fecha, nombre, color) {
   var img = imagenDia(fecha);
   Map.addLayer(img, {bands: ['B8', 'B11', 'B4'], min: 0, max: 0.4}, nombre + ' · imagen', false);
   Map.addLayer(img.normalizedDifference(['B3', 'B11']).gt(UMBRAL_MNDWI)
-    .updateMask(zona).selfMask(), {palette: [color]}, nombre);
+    .updateMask(zona).selfMask(), {palette: [color]}, nombre, false);
 }
 
 var maximo = ee.Feature(serieAgua.sort('ha_agua', false).first());
@@ -191,7 +191,7 @@ var frecuencia = s2col.linkCollection(CS, ['cs_cdf']).map(function (img) {
     .updateMask(img.select('cs_cdf').gte(0.60));
 }).mean().multiply(100).updateMask(zona).clip(aoi);
 Map.addLayer(frecuencia, {min: 0, max: 100, palette: ['ffffcc', '41b6c4', '081d58']},
-  '7. Frecuencia de agua ' + INICIO.slice(0, 4) + '–' + FIN.slice(0, 4) + ' (%)');
+  '7. Frecuencia de agua ' + INICIO.slice(0, 4) + '–' + FIN.slice(0, 4) + ' (%)',false);
 
 // ===== 8. EXPORTAR LA SERIE (por si el gráfico tarda demasiado) ===============
 Export.table.toDrive({
